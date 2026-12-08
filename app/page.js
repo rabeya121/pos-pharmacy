@@ -1,6 +1,36 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Sidebar from "@/components/Sidebar";
 
 export default function Home() {
+  const [lowStockCount, setLowStockCount] = useState(0);
+  const [totalMedicines, setTotalMedicines] = useState(0);
+
+  useEffect(() => {
+    const fetchLowStockCount = async () => {
+      try {
+        const response = await fetch("http://localhost:8000/api/medicines");
+
+        const data = await response.json();
+
+        if (response.ok) {
+          setTotalMedicines(data.medicines.length);
+          const lowStockMedicines = data.medicines.filter(
+            (medicine) =>
+              (medicine.stockQuantity ?? 0) <= (medicine.reorderLevel ?? 10),
+          );
+
+          setLowStockCount(lowStockMedicines.length);
+        }
+      } catch (error) {
+        console.error("Failed to fetch medicines:", error);
+      }
+    };
+
+    fetchLowStockCount();
+  }, []);
+
   return (
     <main className="flex min-h-screen bg-slate-100">
       <Sidebar />
@@ -11,23 +41,30 @@ export default function Home() {
         <p className="mt-2 text-slate-600">
           Welcome to your pharmacy dashboard.
         </p>
-        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-4">
+          <div className="rounded-xl bg-white p-6 shadow">
+            <p className="text-sm text-slate-500">Total Medicines</p>
+
+            <h2 className="mt-2 text-3xl font-bold text-blue-600">
+              {totalMedicines}
+            </h2>
+          </div>
           <div className="rounded-xl bg-white p-6 shadow">
             <p className="text-sm text-slate-500">Today Sales</p>
-
             <h2 className="mt-2 text-3xl font-bold text-slate-800">৳ 0</h2>
           </div>
 
           <div className="rounded-xl bg-white p-6 shadow">
             <p className="text-sm text-slate-500">Today Purchase</p>
-
             <h2 className="mt-2 text-3xl font-bold text-slate-800">৳ 0</h2>
           </div>
 
           <div className="rounded-xl bg-white p-6 shadow">
             <p className="text-sm text-slate-500">Low Stock Medicines</p>
-
-            <h2 className="mt-2 text-3xl font-bold text-red-600">0</h2>
+            <h2 className="mt-2 text-3xl font-bold text-red-600">
+              {lowStockCount}
+            </h2>
           </div>
         </div>
 

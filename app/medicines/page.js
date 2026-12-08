@@ -19,6 +19,8 @@ export default function MedicinesPage() {
   const [sellingPrice, setSellingPrice] = useState("");
   const [editingMedicineId, setEditingMedicineId] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [stockQuantity, setStockQuantity] = useState("");
+  const [reorderLevel, setReorderLevel] = useState("10");
 
   const handleEditMedicine = (medicine) => {
     setEditingMedicineId(medicine._id);
@@ -31,8 +33,11 @@ export default function MedicinesPage() {
     setBarcode(medicine.barcode || "");
     setPurchasePrice(medicine.purchasePrice ?? "");
     setSellingPrice(medicine.sellingPrice ?? "");
+    setStockQuantity(medicine.stockQuantity ?? 0);
+    setReorderLevel(medicine.reorderLevel ?? 10);
 
     toast("Medicine loaded for editing");
+    setShowForm(true);
   };
 
   const handleSaveMedicine = async () => {
@@ -115,6 +120,8 @@ export default function MedicinesPage() {
             barcode: barcode,
             purchasePrice: Number(purchasePrice),
             sellingPrice: Number(sellingPrice),
+            stockQuantity: Number(stockQuantity),
+            reorderLevel: Number(reorderLevel),
           }),
         },
       );
@@ -123,6 +130,7 @@ export default function MedicinesPage() {
 
       console.log("Update response:", response.status);
       console.log("Updated medicine data:", data);
+      console.log("API Error:", data);
 
       if (!response.ok) {
         toast.error(data.message || "Failed to create medicine");
@@ -250,7 +258,7 @@ export default function MedicinesPage() {
                 </div>
 
                 <p className="text-sm text-gray-500">{medicine.genericName}</p>
-                <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+                <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-5">
                   <div>
                     <p className="text-xs font-semibold uppercase text-gray-500">
                       Category
@@ -286,6 +294,31 @@ export default function MedicinesPage() {
                       ৳ {medicine.sellingPrice ?? "N/A"}
                     </p>
                   </div>
+                </div>
+
+                <div>
+                  <p className="text-xs font-semibold uppercase text-gray-500">
+                    Stock Quantity
+                  </p>
+                  <p className="mt-1 font-medium text-gray-900">
+                    {medicine.stockQuantity ?? 0} pcs
+                  </p>
+                </div>
+                <div className="mt-3">
+                  <p className="text-xs font-semibold uppercase text-gray-500">
+                    Stock Status
+                  </p>
+
+                  {(medicine.stockQuantity ?? 0) <=
+                  (medicine.reorderLevel ?? 10) ? (
+                    <span className="mt-1 inline-block rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-700">
+                      Low Stock
+                    </span>
+                  ) : (
+                    <span className="mt-1 inline-block rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-700">
+                      In Stock
+                    </span>
+                  )}
                 </div>
 
                 <p className="mt-2 text-sm text-gray-500">
@@ -444,6 +477,33 @@ export default function MedicinesPage() {
                     placeholder="e.g. 2.00"
                     value={sellingPrice}
                     onChange={(e) => setSellingPrice(e.target.value)}
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    Stock Quantity *
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={stockQuantity}
+                    onChange={(e) => setStockQuantity(e.target.value)}
+                    placeholder="Enter stock quantity"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
+                {/* Reorder Level */}
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    Reorder Level
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={reorderLevel}
+                    onChange={(e) => setReorderLevel(e.target.value)}
+                    placeholder="e.g. 10"
                     className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
