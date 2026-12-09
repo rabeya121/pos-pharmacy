@@ -319,6 +319,17 @@ export default function MedicinesPage() {
                         )
                       : "N/A"}
                   </p>
+                  {medicine.expiryDate &&
+                    (new Date(medicine.expiryDate) < new Date() ? (
+                      <span className="mt-1 inline-block rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-700">
+                        Expired
+                      </span>
+                    ) : new Date(medicine.expiryDate) <=
+                      new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) ? (
+                      <span className="mt-1 inline-block rounded-full bg-orange-100 px-3 py-1 text-sm font-medium text-orange-700">
+                        Expiring Soon
+                      </span>
+                    ) : null)}
                 </div>
                 <div className="mt-3">
                   <p className="text-xs font-semibold uppercase text-gray-500">
