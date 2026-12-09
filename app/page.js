@@ -11,48 +11,39 @@ export default function Home() {
   const [expiredCount, setExpiredCount] = useState(0);
 
   useEffect(() => {
-    const fetchLowStockCount = async () => {
+    const fetchDashboardData = async () => {
       try {
-        const response = await fetch("http://localhost:8000/api/medicines");
+        const statsResponse = await fetch(
+          "http://localhost:8000/api/medicines/stats",
+        );
+        const stats = await statsResponse.json();
 
-        const data = await response.json();
+        if (statsResponse.ok) {
+          setTotalMedicines(stats.totalMedicines);
+          setLowStockCount(stats.lowStockCount);
+          setExpiringSoonCount(stats.expiringSoonCount);
+          setExpiredCount(stats.expiredCount);
+        }
 
-        if (response.ok) {
-          setTotalMedicines(data.medicines.length);
-          const lowStockMedicines = data.medicines.filter(
+        const listResponse = await fetch(
+          "http://localhost:8000/api/medicines",
+        );
+        const listData = await listResponse.json();
+
+        if (listResponse.ok) {
+          const lowStockMedicines = listData.medicines.filter(
             (medicine) =>
               (medicine.stockQuantity ?? 0) <= (medicine.reorderLevel ?? 10),
           );
 
-          setLowStockCount(lowStockMedicines.length);
           setLowStockList(lowStockMedicines);
-          const today = new Date();
-          const next30Days = new Date();
-          next30Days.setDate(today.getDate() + 30);
-
-          const expiringSoonMedicines = data.medicines.filter((medicine) => {
-            if (!medicine.expiryDate) return false;
-
-            const expiry = new Date(medicine.expiryDate);
-            return expiry >= today && expiry <= next30Days;
-          });
-
-          setExpiringSoonCount(expiringSoonMedicines.length);
-
-          const expiredMedicines = data.medicines.filter((medicine) => {
-            if (!medicine.expiryDate) return false;
-
-            return new Date(medicine.expiryDate) < today;
-          });
-
-          setExpiredCount(expiredMedicines.length);
         }
       } catch (error) {
-        console.error("Failed to fetch medicines:", error);
+        console.error("Failed to fetch dashboard data:", error);
       }
     };
 
-    fetchLowStockCount();
+    fetchDashboardData();
   }, []);
 
   return (
@@ -66,7 +57,7 @@ export default function Home() {
           Welcome to your pharmacy dashboard.
         </p>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-xl bg-white p-6 shadow">
             <p className="text-sm text-slate-500">Total Medicines</p>
 
