@@ -7,6 +7,7 @@ export default function Home() {
   const [lowStockCount, setLowStockCount] = useState(0);
   const [totalMedicines, setTotalMedicines] = useState(0);
   const [lowStockList, setLowStockList] = useState([]);
+  const [expiringSoonCount, setExpiringSoonCount] = useState(0);
 
   useEffect(() => {
     const fetchLowStockCount = async () => {
@@ -24,6 +25,18 @@ export default function Home() {
 
           setLowStockCount(lowStockMedicines.length);
           setLowStockList(lowStockMedicines);
+          const today = new Date();
+          const next30Days = new Date();
+          next30Days.setDate(today.getDate() + 30);
+
+          const expiringSoonMedicines = data.medicines.filter((medicine) => {
+            if (!medicine.expiryDate) return false;
+
+            const expiry = new Date(medicine.expiryDate);
+            return expiry >= today && expiry <= next30Days;
+          });
+
+          setExpiringSoonCount(expiringSoonMedicines.length);
         }
       } catch (error) {
         console.error("Failed to fetch medicines:", error);
@@ -44,7 +57,7 @@ export default function Home() {
           Welcome to your pharmacy dashboard.
         </p>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-5">
           <div className="rounded-xl bg-white p-6 shadow">
             <p className="text-sm text-slate-500">Total Medicines</p>
 
@@ -66,6 +79,12 @@ export default function Home() {
             <p className="text-sm text-slate-500">Low Stock Medicines</p>
             <h2 className="mt-2 text-3xl font-bold text-red-600">
               {lowStockCount}
+            </h2>
+          </div>
+          <div className="rounded-xl bg-white p-6 shadow">
+            <p className="text-sm text-slate-500">Expiring Soon (30 days)</p>
+            <h2 className="mt-2 text-3xl font-bold text-orange-500">
+              {expiringSoonCount}
             </h2>
           </div>
         </div>
