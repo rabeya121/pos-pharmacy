@@ -21,6 +21,7 @@ export default function MedicinesPage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [stockQuantity, setStockQuantity] = useState("");
   const [reorderLevel, setReorderLevel] = useState("10");
+  const [expiryDate, setExpiryDate] = useState("");
 
   const handleEditMedicine = (medicine) => {
     setEditingMedicineId(medicine._id);
@@ -35,6 +36,7 @@ export default function MedicinesPage() {
     setSellingPrice(medicine.sellingPrice ?? "");
     setStockQuantity(medicine.stockQuantity ?? 0);
     setReorderLevel(medicine.reorderLevel ?? 10);
+    setExpiryDate(medicine.expiryDate ? medicine.expiryDate.slice(0, 10) : "");
 
     toast("Medicine loaded for editing");
     setShowForm(true);
@@ -122,6 +124,7 @@ export default function MedicinesPage() {
             sellingPrice: Number(sellingPrice),
             stockQuantity: Number(stockQuantity),
             reorderLevel: Number(reorderLevel),
+            expiryDate: expiryDate || null,
           }),
         },
       );
@@ -213,6 +216,7 @@ export default function MedicinesPage() {
           onClick={() => {
             setEditingMedicineId(null);
             setShowForm(true);
+            setExpiryDate("");
           }}
           className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700"
         >
@@ -302,6 +306,18 @@ export default function MedicinesPage() {
                   </p>
                   <p className="mt-1 font-medium text-gray-900">
                     {medicine.stockQuantity ?? 0} pcs
+                  </p>
+                </div>
+                <div className="mt-3">
+                  <p className="text-xs font-semibold uppercase text-gray-500">
+                    Expiry Date
+                  </p>
+                  <p className="mt-1 font-medium text-gray-900">
+                    {medicine.expiryDate
+                      ? new Date(medicine.expiryDate).toLocaleDateString(
+                          "en-GB",
+                        )
+                      : "N/A"}
                   </p>
                 </div>
                 <div className="mt-3">
@@ -504,6 +520,18 @@ export default function MedicinesPage() {
                     value={reorderLevel}
                     onChange={(e) => setReorderLevel(e.target.value)}
                     placeholder="e.g. 10"
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
+                {/* Expiry Date */}
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    Expiry Date
+                  </label>
+                  <input
+                    type="date"
+                    value={expiryDate}
+                    onChange={(e) => setExpiryDate(e.target.value)}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
