@@ -1,46 +1,73 @@
+import Link from "next/link";
+
 export default function Sidebar() {
   return (
     <aside className="min-h-screen w-64 bg-slate-900 p-5 text-white">
-      <h2 className="mb-8 text-2xl font-bold">
-        Pharmacy POS
-      </h2>
+      <h2 className="mb-8 text-2xl font-bold">Pharmacy POS</h2>
 
       <nav className="space-y-2">
-        <p className="rounded-lg bg-slate-800 px-4 py-3">
+        <Link
+          href="/"
+          className="block rounded-lg px-4 py-3 hover:bg-slate-800"
+        >
           Dashboard
-        </p>
+        </Link>
 
-        <p className="rounded-lg px-4 py-3 hover:bg-slate-800">
+        <Link
+          href="/medicines"
+          className="block rounded-lg px-4 py-3 hover:bg-slate-800"
+        >
           Medicines
-        </p>
+        </Link>
 
-        <p className="rounded-lg px-4 py-3 hover:bg-slate-800">
+        <Link
+          href="/inventory"
+          className="block rounded-lg px-4 py-3 hover:bg-slate-800"
+        >
           Inventory
-        </p>
+        </Link>
 
-        <p className="rounded-lg px-4 py-3 hover:bg-slate-800">
+        <Link
+          href="/sales"
+          className="block rounded-lg px-4 py-3 hover:bg-slate-800"
+        >
           Sales
-        </p>
+        </Link>
 
-        <p className="rounded-lg px-4 py-3 hover:bg-slate-800">
+        <Link
+          href="/purchases"
+          className="block rounded-lg px-4 py-3 hover:bg-slate-800"
+        >
           Purchases
-        </p>
+        </Link>
 
-        <p className="rounded-lg px-4 py-3 hover:bg-slate-800">
+        <Link
+          href="/customers"
+          className="block rounded-lg px-4 py-3 hover:bg-slate-800"
+        >
           Customers
-        </p>
+        </Link>
 
-        <p className="rounded-lg px-4 py-3 hover:bg-slate-800">
+        <Link
+          href="/suppliers"
+          className="block rounded-lg px-4 py-3 hover:bg-slate-800"
+        >
           Suppliers
-        </p>
+        </Link>
 
-        <p className="rounded-lg px-4 py-3 hover:bg-slate-800">
+        <Link
+          href="/reports"
+          className="block rounded-lg px-4 py-3 hover:bg-slate-800"
+        >
           Reports
-        </p>
+        </Link>
 
-        <p className="rounded-lg px-4 py-3 hover:bg-slate-800">
+        <Link
+          href="/settings"
+          className="block rounded-lg px-4 py-3 hover:bg-slate-800"
+        >
           Settings
-        </p>
+        </Link>
       </nav>
     </aside>
   );
