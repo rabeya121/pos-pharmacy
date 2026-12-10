@@ -27,17 +27,15 @@ export default function Home() {
           setExpiredCount(stats.expiredCount);
         }
 
-        const listResponse = await fetch("http://localhost:8000/api/medicines");
+        const listResponse = await fetch(
+          "http://localhost:8000/api/medicines/low-stock",
+        );
         const listData = await listResponse.json();
 
         if (listResponse.ok) {
-          const lowStockMedicines = listData.medicines.filter(
-            (medicine) =>
-              (medicine.stockQuantity ?? 0) <= (medicine.reorderLevel ?? 10),
-          );
-
-          setLowStockList(lowStockMedicines);
+          setLowStockList(listData.medicines);
         }
+        
       } catch (error) {
         console.error("Failed to fetch dashboard data:", error);
       }

@@ -22,6 +22,8 @@ export default function MedicinesPage() {
   const [stockQuantity, setStockQuantity] = useState("");
   const [reorderLevel, setReorderLevel] = useState("10");
   const [expiryDate, setExpiryDate] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const handleEditMedicine = (medicine) => {
     setEditingMedicineId(medicine._id);
