@@ -191,18 +191,19 @@ export default function MedicinesPage() {
     setLoading(true);
 
     fetch(
-      `http://localhost:8000/api/medicines?search=${encodeURIComponent(search)}`,
+      `http://localhost:8000/api/medicines?search=${encodeURIComponent(search)}&page=${page}&limit=10`,
     )
       .then((res) => res.json())
       .then((data) => {
         setMedicines(data.medicines);
+        setTotalPages(data.pagination.totalPages);
         setLoading(false);
       })
       .catch((error) => {
         console.error("Failed to fetch medicines:", error);
         setLoading(false);
       });
-  }, [search, refreshKey]);
+  }, [search, refreshKey, page]);
 
   return (
     <div className="min-h-screen bg-slate-100 p-8">
@@ -353,6 +354,27 @@ export default function MedicinesPage() {
                 </p>
               </div>
             ))}
+            <div className="mt-6 flex items-center justify-between">
+              <button
+                onClick={() => setPage((prev) => prev - 1)}
+                disabled={page === 1}
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Previous
+              </button>
+
+              <p className="text-sm text-gray-600">
+                Page {page} of {totalPages}
+              </p>
+
+              <button
+                onClick={() => setPage((prev) => prev + 1)}
+                disabled={page === totalPages}
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
           </div>
         )}
       </div>

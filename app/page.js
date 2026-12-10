@@ -9,6 +9,8 @@ export default function Home() {
   const [lowStockList, setLowStockList] = useState([]);
   const [expiringSoonCount, setExpiringSoonCount] = useState(0);
   const [expiredCount, setExpiredCount] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -25,9 +27,7 @@ export default function Home() {
           setExpiredCount(stats.expiredCount);
         }
 
-        const listResponse = await fetch(
-          "http://localhost:8000/api/medicines",
-        );
+        const listResponse = await fetch("http://localhost:8000/api/medicines");
         const listData = await listResponse.json();
 
         if (listResponse.ok) {
