@@ -13,6 +13,7 @@ export default function SuppliersPage() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
+  const [editingSupplierId, setEditingSupplierId] = useState(null);
 
   useEffect(() => {
     const fetchSuppliers = async () => {
@@ -43,19 +44,24 @@ export default function SuppliersPage() {
     }
 
     try {
-      const response = await fetch("http://localhost:8000/api/suppliers", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        editingSupplierId
+          ? `http://localhost:8000/api/suppliers/${editingSupplierId}`
+          : "http://localhost:8000/api/suppliers",
+        {
+          method: editingSupplierId ? "PUT" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: supplierName,
+            contactPerson: contactPerson,
+            phone: phone,
+            email: email,
+            address: address,
+          }),
         },
-        body: JSON.stringify({
-          name: supplierName,
-          contactPerson: contactPerson,
-          phone: phone,
-          email: email,
-          address: address,
-        }),
-      });
+      );
 
       const data = await response.json();
 
@@ -64,8 +70,19 @@ export default function SuppliersPage() {
         return;
       }
 
-      setSuppliers((prev) => [data, ...prev]);
-      toast.success("Supplier added successfully");
+      if (editingSupplierId) {
+        setSuppliers((prev) =>
+          prev.map((supplier) =>
+            supplier._id === editingSupplierId ? data : supplier,
+          ),
+        );
+        toast.success("Supplier updated successfully");
+      } else {
+        setSuppliers((prev) => [data, ...prev]);
+        toast.success("Supplier added successfully");
+      }
+
+      setEditingSupplierId(null);
       setSupplierName("");
       setContactPerson("");
       setPhone("");
@@ -76,6 +93,46 @@ export default function SuppliersPage() {
       console.error("Failed to save supplier:", error);
       toast.error("Something went wrong");
     }
+  };
+
+  const handleDeleteSupplier = async (id) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this supplier?",
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+      const response = await fetch(
+        `http://localhost:8000/api/suppliers/${id}`,
+        {
+          method: "DELETE",
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        toast.error(data.message || "Failed to delete supplier");
+        return;
+      }
+
+      setSuppliers((prev) => prev.filter((supplier) => supplier._id !== id));
+      toast.success("Supplier deleted successfully");
+    } catch (error) {
+      console.error("Failed to delete supplier:", error);
+      toast.error("Something went wrong while deleting supplier");
+    }
+  };
+
+  const handleEditSupplier = (supplier) => {
+    setEditingSupplierId(supplier._id);
+    setSupplierName(supplier.name || "");
+    setContactPerson(supplier.contactPerson || "");
+    setPhone(supplier.phone || "");
+    setEmail(supplier.email || "");
+    setAddress(supplier.address || "");
+    setShowForm(true);
   };
 
   return (
@@ -93,7 +150,15 @@ export default function SuppliersPage() {
           </div>
 
           <button
-            onClick={() => setShowForm(true)}
+            onClick={() => {
+              setEditingSupplierId(null);
+              setSupplierName("");
+              setContactPerson("");
+              setPhone("");
+              setEmail("");
+              setAddress("");
+              setShowForm(true);
+            }}
             className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700"
           >
             + Add Supplier
@@ -109,13 +174,14 @@ export default function SuppliersPage() {
                   <th className="px-4 py-3">Phone</th>
                   <th className="px-4 py-3">Email</th>
                   <th className="px-4 py-3">Address</th>
+                  <th className="px-4 py-3">Action</th>
                 </tr>
               </thead>
 
               <tbody>
                 {suppliers.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-3 text-slate-500">
+                    <td colSpan={6} className="px-4 py-3 text-slate-500">
                       No suppliers found.
                     </td>
                   </tr>
@@ -137,6 +203,23 @@ export default function SuppliersPage() {
                       <td className="px-4 py-3 text-gray-700">
                         {supplier.address || "N/A"}
                       </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => handleEditSupplier(supplier)}
+                            className="rounded-lg border border-blue-600 px-4 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50"
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            onClick={() => handleDeleteSupplier(supplier._id)}
+                            className="rounded-lg border border-red-600 px-4 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   ))
                 )}
@@ -149,11 +232,14 @@ export default function SuppliersPage() {
             <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl">
               <div className="flex items-center justify-between border-b px-6 py-4">
                 <h2 className="text-xl font-bold text-gray-900">
-                  Add Supplier
+                  {editingSupplierId ? "Edit Supplier" : "Add Supplier"}
                 </h2>
 
                 <button
-                  onClick={() => setShowForm(false)}
+                  onClick={() => {
+                    setShowForm(false);
+                    setEditingSupplierId(null);
+                  }}
                   className="rounded-lg px-3 py-1 text-2xl text-gray-400 hover:bg-gray-100 hover:text-gray-700"
                 >
                   ×
@@ -229,7 +315,10 @@ export default function SuppliersPage() {
 
               <div className="flex justify-end gap-3 border-t bg-gray-50 px-6 py-4">
                 <button
-                  onClick={() => setShowForm(false)}
+                  onClick={() => {
+                    setShowForm(false);
+                    setEditingSupplierId(null);
+                  }}
                   className="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100"
                 >
                   Cancel
@@ -238,7 +327,7 @@ export default function SuppliersPage() {
                   onClick={handleSaveSupplier}
                   className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
                 >
-                  Save Supplier
+                  {editingSupplierId ? "Update Supplier" : "Save Supplier"}
                 </button>
               </div>
             </div>
