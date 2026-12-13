@@ -9,8 +9,9 @@ export default function Home() {
   const [lowStockList, setLowStockList] = useState([]);
   const [expiringSoonCount, setExpiringSoonCount] = useState(0);
   const [expiredCount, setExpiredCount] = useState(0);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  // const [page, setPage] = useState(1);
+  // const [totalPages, setTotalPages] = useState(1);
+  const [todayPurchase, setTodayPurchase] = useState(0);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -25,6 +26,7 @@ export default function Home() {
           setLowStockCount(stats.lowStockCount);
           setExpiringSoonCount(stats.expiringSoonCount);
           setExpiredCount(stats.expiredCount);
+          setTodayPurchase(stats.todayPurchase);
         }
 
         const listResponse = await fetch(
@@ -35,7 +37,6 @@ export default function Home() {
         if (listResponse.ok) {
           setLowStockList(listData.medicines);
         }
-        
       } catch (error) {
         console.error("Failed to fetch dashboard data:", error);
       }
@@ -70,7 +71,9 @@ export default function Home() {
 
           <div className="rounded-xl bg-white p-6 shadow">
             <p className="text-sm text-slate-500">Today Purchase</p>
-            <h2 className="mt-2 text-3xl font-bold text-slate-800">৳ 0</h2>
+            <h2 className="mt-2 text-3xl font-bold text-slate-800">
+              ৳ {todayPurchase}
+            </h2>
           </div>
 
           <div className="rounded-xl bg-white p-6 shadow">
