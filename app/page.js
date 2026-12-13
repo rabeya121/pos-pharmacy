@@ -12,6 +12,7 @@ export default function Home() {
   // const [page, setPage] = useState(1);
   // const [totalPages, setTotalPages] = useState(1);
   const [todayPurchase, setTodayPurchase] = useState(0);
+  const [todaySales, setTodaySales] = useState(0);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -27,6 +28,7 @@ export default function Home() {
           setExpiringSoonCount(stats.expiringSoonCount);
           setExpiredCount(stats.expiredCount);
           setTodayPurchase(stats.todayPurchase);
+          setTodaySales(stats.todaySales);
         }
 
         const listResponse = await fetch(
@@ -66,7 +68,9 @@ export default function Home() {
           </div>
           <div className="rounded-xl bg-white p-6 shadow">
             <p className="text-sm text-slate-500">Today Sales</p>
-            <h2 className="mt-2 text-3xl font-bold text-slate-800">৳ 0</h2>
+            <h2 className="mt-2 text-3xl font-bold text-slate-800">
+              ৳ {todaySales}
+            </h2>
           </div>
 
           <div className="rounded-xl bg-white p-6 shadow">
