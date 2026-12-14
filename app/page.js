@@ -13,6 +13,7 @@ export default function Home() {
   // const [totalPages, setTotalPages] = useState(1);
   const [todayPurchase, setTodayPurchase] = useState(0);
   const [todaySales, setTodaySales] = useState(0);
+  const [recentSales, setRecentSales] = useState([]);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -38,6 +39,15 @@ export default function Home() {
 
         if (listResponse.ok) {
           setLowStockList(listData.medicines);
+        }
+
+        const recentSalesResponse = await fetch(
+          "http://localhost:8000/api/sales/recent",
+        );
+        const recentSalesData = await recentSalesResponse.json();
+
+        if (recentSalesResponse.ok) {
+          setRecentSales(recentSalesData.sales);
         }
       } catch (error) {
         console.error("Failed to fetch dashboard data:", error);
@@ -139,20 +149,38 @@ export default function Home() {
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b text-sm text-slate-500">
-                  <th className="px-4 py-3">Invoice</th>
-                  <th className="px-4 py-3">Customer</th>
-                  <th className="px-4 py-3">Amount</th>
-                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3">Medicine</th>
+                  <th className="px-4 py-3">Quantity</th>
+                  <th className="px-4 py-3">Total</th>
                 </tr>
               </thead>
 
               <tbody>
-                <tr className="border-b">
-                  <td className="px-4 py-3 text-gray-700">INV-001</td>
-                  <td className="px-4 py-3 text-gray-700">Walk-in Customer</td>
-                  <td className="px-4 py-3 text-gray-700">৳ 500</td>
-                  <td className="px-4 py-3 text-green-600">Paid</td>
-                </tr>
+                {recentSales.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-3 text-slate-500">
+                      No sales yet.
+                    </td>
+                  </tr>
+                ) : (
+                  recentSales.map((sale) => (
+                    <tr key={sale._id} className="border-b">
+                      <td className="px-4 py-3 text-gray-700">
+                        {new Date(sale.saleDate).toLocaleDateString("en-GB")}
+                      </td>
+                      <td className="px-4 py-3 text-gray-700">
+                        {sale.medicine?.name || "N/A"}
+                      </td>
+                      <td className="px-4 py-3 text-gray-700">
+                        {sale.quantity}
+                      </td>
+                      <td className="px-4 py-3 font-medium text-gray-900">
+                        ৳ {sale.totalAmount}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
