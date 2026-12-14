@@ -26,6 +26,12 @@ export default function Sidebar() {
         >
           Inventory
         </Link>
+        <Link
+          href="/pos"
+          className="block rounded-lg px-4 py-3 hover:bg-slate-800"
+        >
+          POS
+        </Link>
 
         <Link
           href="/sales"
